@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// Model untuk data pengguna
+model User {
+  id        String     @id @default(uuid())
+  email     String     @unique
+  createdAt DateTime   @default(now())
+
+  // Relasi: Satu User bisa punya banyak Bookmark
+  bookmarks Bookmark[]
+}
+
+// Model untuk data bookmark
+model Bookmark {
+  id        String   @id @default(uuid())
+  title     String
+  url       String
+  createdAt DateTime @default(now())
+
+  // Kunci penghubung (Foreign Key)
+  userId String
+  // Definisi relasi: Bookmark ini milik satu User
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
